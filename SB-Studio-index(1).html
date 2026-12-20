@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>SB Studio</title>
+<style>
+:root{--bg:#080808;--panel:#171717;--line:#303030;--silver:#dce2eb;--muted:#aaa;--red:#e50914}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px system-ui;padding-bottom:78px}
+button,input,select{font:inherit}.top{position:sticky;top:0;z-index:5;background:#090909ed;border-bottom:1px solid #222;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:24px;font-weight:900;letter-spacing:-1px}.brand i{font-style:normal;color:var(--silver);margin-right:7px}
+.page{max-width:920px;margin:auto;padding:16px}.screen{display:none}.screen.active{display:block}
+.hero{min-height:280px;border-radius:17px;padding:23px;display:flex;align-items:end;background:linear-gradient(0deg,#050505,transparent),linear-gradient(125deg,#202b3b,#66535c 55%,#15171d)}
+.hero h1{font-size:clamp(27px,6vw,39px);margin:8px 0}.muted{color:var(--muted)}
+.btn{border:1px solid #393939;background:#202020;color:#fff;border-radius:11px;padding:11px 15px;font-weight:650;cursor:pointer}.primary{background:var(--silver);color:#080808;border-color:var(--silver)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.section{margin:25px 0}.section h2{font-size:20px;border-left:4px solid var(--silver);padding-left:10px}
+.rail{display:flex;gap:12px;overflow:auto}.poster{flex:0 0 140px;cursor:pointer}.poster img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:11px;background:#292929}.poster b,.poster small{display:block;margin-top:5px}.poster small{color:var(--muted)}
+.tabs{position:fixed;z-index:6;bottom:0;left:0;right:0;background:#090909;border-top:1px solid #292929;display:flex;justify-content:space-around;padding:9px 3px}.tab{border:0;background:none;color:#999;font-size:12px;display:grid;gap:3px;justify-items:center}.tab span{font-size:21px}.tab.active{color:var(--silver)}
+.card{background:var(--panel);border:1px solid #2c2c2c;border-radius:15px;padding:16px;margin:13px 0}
+.field{display:block;margin:13px 0}.field span{display:block;color:#ccc;font-size:13px;margin-bottom:6px}.field input,.field select{width:100%;background:#080808;color:white;border:1px solid #393939;border-radius:10px;padding:12px}
+.search{width:100%;padding:13px;background:#171717;border:1px solid #333;color:white;border-radius:11px;margin:10px 0}
+.player{aspect-ratio:16/9;background:#111;border-radius:13px;overflow:hidden}.player video{width:100%;height:100%;background:#000}.emptyplayer{height:100%;display:grid;place-items:center;text-align:center;color:#aaa}
+.modal{display:none;position:fixed;inset:0;z-index:10;background:#000b;align-items:end;justify-content:center}.modal.open{display:flex}.sheet{width:100%;max-width:600px;max-height:88vh;overflow:auto;background:#181818;border:1px solid #383838;border-radius:20px 20px 0 0;padding:20px}.close{float:right;background:none;border:0;color:white;font-size:24px}
+.empty{text-align:center;padding:35px 8px;color:#aaa}.rowitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #292929}.rowitem>div{flex:1}
+.authgate{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 80% 10%,#27202a 0,#090909 42%,#050505 100%);display:grid;place-items:center;padding:18px;overflow:auto}
+.authbox{width:100%;max-width:440px;background:#111;border:1px solid #333;border-radius:22px;padding:23px;box-shadow:0 24px 80px #0009}
+.authlogo{font-size:30px;font-weight:950}.authlogo span{color:var(--silver)}.authsub{color:#aaa;font-size:13px;margin:5px 0 18px}
+.authfield{display:block;margin:12px 0}.authfield span{display:block;color:#ccc;font-size:13px;margin-bottom:6px}.authfield input{width:100%;background:#070707;border:1px solid #393939;color:white;padding:13px;border-radius:10px}
+.hidden{display:none!important}.notice{font-size:11px;line-height:1.5;color:#999}
+</style>
+</head>
+<body>
+<div id="authGate" class="authgate">
+ <div class="authbox">
+  <div class="authlogo"><span>SB</span> STUDIO</div>
+  <div class="authsub">Your personal entertainment library</div>
+  <div class="card">
+   <b>Administrator</b>
+   <div class="muted" style="font-size:13px;margin:5px 0 12px">pc********pc@gmail.com</div>
+   <label class="authfield"><span>Admin password</span><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter admin password"></label>
+   <button class="btn primary" style="width:100%" onclick="adminLogin()">Admin Login</button>
+  </div>
+  <div class="card">
+   <b>User account</b>
+   <label class="authfield"><span>Email</span><input id="userEmail" type="email" placeholder="name@example.com"></label>
+   <label class="authfield"><span>Password</span><input id="userPassword" type="password" placeholder="Your password"></label>
+   <button class="btn" style="width:100%" onclick="registerUser()">Create Account</button>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="userLogin()">User Login</button>
+  </div>
+  <button class="btn" style="width:100%" onclick="preview()">Preview without login</button>
+  <p class="notice">This file is a frontend prototype. Secure admin login and shared accounts need a server backend. Do not enter a real password until backend authentication is connected.</p>
+ </div>
+</div>
+
+<header class="top"><div class="brand"><i>SB</i> STUDIO</div><button class="btn" onclick="openAdd()">＋ Add title</button></header>
+<main class="page">
+<section id="home" class="screen active">
+ <div class="hero"><div><small>SB STUDIO · FEATURED</small><h1>Stories worth watching</h1><div class="muted">Movies · Series · Anime · Drama</div><div class="actions"><button class="btn primary" onclick="go('library')">▶ Explore</button><button class="btn" onclick="openAdd()">＋ Add title</button></div></div></div>
+ <div class="section"><h2>Recently Added</h2><div id="recent" class="rail"></div></div>
+ <div class="section"><h2>Anime</h2><div id="anime" class="rail"></div></div>
+</section>
+<section id="library" class="screen"><h1>Explore</h1><input id="search" class="search" placeholder="Search titles..." oninput="renderLibrary()"><div class="actions"><button class="btn" onclick="setFilter('All')">All</button><button class="btn" onclick="setFilter('Movies')">Movies</button><button class="btn" onclick="setFilter('Series')">Series</button><button class="btn" onclick="setFilter('Anime')">Anime</button><button class="btn" onclick="setFilter('Cartoons')">Cartoons</button><button class="btn" onclick="setFilter('Drama')">Drama</button></div><div id="libraryGrid" class="rail" style="flex-wrap:wrap"></div></section>
+<section id="detail" class="screen"><div class="player"><video id="video" controls playsinline></video><div id="playerEmpty" class="emptyplayer">▶<br>Choose a video source to play</div></div><h1 id="detailName">Title</h1><div id="detailMeta" class="muted"></div><div class="actions"><button class="btn" onclick="toggleWish()">♡ My List</button><button class="btn" onclick="shareTitle()">Share</button></div><div class="section"><h2>Episodes / Sources</h2><div id="episodes"></div></div></section>
+<section id="downloads" class="screen"><h1>Downloads</h1><div class="empty">Download availability depends on the video source.</div></section>
+<section id="wishlist" class="screen"><h1>My List</h1><div id="wishRail" class="rail" style="flex-wrap:wrap"></div><div id="wishEmpty" class="empty">Your list is empty.</div></section>
+<section id="profile" class="screen"><h1>Profile</h1><div class="card"><h2 id="profileName">SB Studio User</h2><div id="roleLabel" class="muted">Preview mode</div><div class="rowitem"><div><b>Account access</b><small>Frontend prototype; backend setup required</small></div></div><button class="btn" onclick="logout()">Log out</button></div><div id="adminTools" class="card hidden"><h3>Admin controls</h3><button class="btn primary" onclick="openAdd()">＋ Add video entry</button><p class="notice">Admin-only controls become secure after server authentication is connected.</p></div></section>
+</main>
+<nav class="tabs"><button class="tab active" data-id="home" onclick="go('home')"><span>⌂</span>Home</button><button class="tab" data-id="library" onclick="go('library')"><span>⌕</span>Explore</button><button class="tab" data-id="downloads" onclick="go('downloads')"><span>⇩</span>Downloads</button><button class="tab" data-id="wishlist" onclick="go('wishlist')"><span>♡</span>My List</button><button class="tab" data-id="profile" onclick="go('profile')"><span>♙</span>Profile</button></nav>
+<div class="modal" id="addModal"><div class="sheet"><button class="close" onclick="closeModal('addModal')">×</button><h2>Add to SB Studio</h2><label class="field"><span>Title</span><input id="newTitle" placeholder="Title name"></label><label class="field"><span>Category</span><select id="newCategory"><option>Movies</option><option>Series</option><option>Anime</option><option>Cartoons</option><option>Drama</option></select></label><label class="field"><span>Poster image URL</span><input id="newPoster" placeholder="https://..."></label><label class="field"><span>Video URL (direct MP4 or supported HLS)</span><input id="newUrl" placeholder="https://..."></label><label class="field"><span>Or select a local video (this device only)</span><input id="localFile" type="file" accept="video/*"></label><button class="btn primary" onclick="saveVideo()">Save entry</button><p class="notice">A local file is not uploaded to cloud storage. Shared cloud uploads require a backend and storage provider.</p></div></div>
+<div class="modal" id="toastModal"><div class="sheet"><p id="toastText"></p><button class="btn primary" onclick="closeModal('toastModal')">OK</button></div></div>
+<script>
+const demo=[
+{id:'1',title:'Beyond the Horizon',category:'Movies',year:'2026',poster:'https://images.unsplash.com/photo-1489599849927-2ee91jadee?auto=format&fit=crop&w=450&q=80',url:''},
+{id:'2',title:'The Last Frontier',category:'Series',year:'2025',poster:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=450&q=80',url:''},
+{id:'3',title:'Anime Stories',category:'Anime',year:'2024',poster:'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=450&q=80',url:''}
+];
+let items=JSON.parse(localStorage.getItem('sb_items')||'null')||demo,wishes=JSON.parse(localStorage.getItem('sb_wishes')||'[]'),current=null,filter='All',objectUrl=null,role='preview';
+const save=()=>{localStorage.setItem('sb_items',JSON.stringify(items));localStorage.setItem('sb_wishes',JSON.stringify(wishes))};
+function toast(t){document.getElementById('toastText').textContent=t;document.getElementById('toastModal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function preview(){role='preview';enterApp('Preview mode')}
+function adminLogin(){toast('Secure admin login is not connected yet. Backend authentication must be configured first.')}
+function registerUser(){toast('Account registration requires the secure backend.')}
+function userLogin(){toast('User login requires the secure backend.')}
+function enterApp(label){document.getElementById('authGate').classList.add('hidden');document.getElementById('roleLabel').textContent=label;document.getElementById('profileName').textContent=label==='Administrator'?'SB Studio Admin':'SB Studio User';document.getElementById('adminTools').classList.toggle('hidden',role!=='admin')}
+function logout(){document.getElementById('authGate').classList.remove('hidden');go('home')}
+function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.id===id));if(id==='wishlist')renderWish();scrollTo(0,0)}
+function card(x){return `<div class="poster" onclick="openTitle('${x.id}')"><img src="${x.poster||''}" alt=""><b>${escapeHtml(x.title)}</b><small>${escapeHtml(x.category)} · ${x.year}</small></div>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rail(id,a){document.getElementById(id).innerHTML=a.map(card).join('')||'<p class="muted">No titles yet.</p>'}
+function init(){rail('recent',items.slice().reverse());rail('anime',items.filter(x=>x.category==='Anime'));renderLibrary();renderWish()}
+function setFilter(f){filter=f;renderLibrary()}
+function renderLibrary(){let q=(document.getElementById('search')?.value||'').toLowerCase();rail('libraryGrid',items.filter(x=>(filter==='All'||x.category===filter)&&x.title.toLowerCase().includes(q))}
+function openTitle(id){current=items.find(x=>x.id===id);go('detail');document.getElementById('detailName').textContent=current.title;document.getElementById('detailMeta').textContent=current.category+' · '+current.year;let v=document.getElementById('video');v.pause();v.removeAttribute('src');v.load();document.getElementById('playerEmpty').style.display='grid';document.getElementById('episodes').innerHTML=current.url?'<button class="btn" onclick="playCurrent()">▶ Play</button>':'<p class="muted">No playable source added.</p>';if(current.url)playCurrent()}
+function playCurrent(){let v=document.getElementById('video');v.src=current.url;document.getElementById('playerEmpty').style.display='none';v.play().catch(()=>toast('This source could not be played. Use a supported direct MP4 or HLS URL.'))}
+function openAdd(){document.getElementById('addModal').classList.add('open')}
+function saveVideo(){let title=document.getElementById('newTitle').value.trim(),url=document.getElementById('newUrl').value.trim(),file=document.getElementById('localFile').files[0];if(!title||(!url&&!file)){toast('Enter a title and video source.');return}if(file){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);url=objectUrl}items.unshift({id:'u'+Date.now(),title,category:document.getElementById('newCategory').value,year:new Date().getFullYear(),poster:document.getElementById('newPoster').value.trim()||'https://images.unsplash.com/photo-1489599849927-2ee91jadee?auto=format&fit=crop&w=450&q=80',url});save();closeModal('addModal');init();openTitle(items[0].id)}
+function toggleWish(){if(!current)return;wishes=wishes.includes(current.id)?wishes.filter(x=>x!==current.id):[...wishes,current.id];save();renderWish();toast('My List updated')}
+function renderWish(){let a=items.filter(x=>wishes.includes(x.id));rail('wishRail',a);document.getElementById('wishEmpty').style.display=a.length?'none':'block'}
+function shareTitle(){if(navigator.share)navigator.share({title:current.title,text:'SB Studio'}).catch(()=>{});else toast('Sharing is not available in this browser.')}
+init();
+</script>
+</body></html>
